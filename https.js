@@ -18,7 +18,9 @@ var egards_vpn__l_domain = [
     "wpsenterprise.com",
     "skidata.com",
     "tkhsecurity.com",
-    "jmscloud.com"
+    "jmscloud.com",
+    "staging.egards.nl",
+    "admin-staging.egards.nl"
 ];
 
 // Set-like map of domains that should be routed through the proxy.
@@ -37,7 +39,7 @@ var egards_vpn__directConnection = "DIRECT";
 
 /**
  * Helper function to determine if the host matches any domain in the map,
- * including both root domains and their subdomains.
+ * including both the listed domains and their subdomains.
  *
  * @param {string} host - The hostname of the URL being accessed.
  * @param {Object} domains - A set-like map of domains to match against the host.
@@ -45,27 +47,18 @@ var egards_vpn__directConnection = "DIRECT";
  */
 function egards_vpn__isHostMatch(host, domains) {
     // Convert host to lowercase to ensure case-insensitive matching
-    var lowerHost = host.toLowerCase();
+    var name = host.toLowerCase();
 
-    // Find the final dot in the hostname
-    var lastDotIndex = lowerHost.lastIndexOf(".");
-
-    // A valid root domain requires at least one dot, for example example.com
-    if (lastDotIndex === -1) {
-        return false;
+    // Test the host itself, then each parent domain, down to two parts
+    // For example, a.b.example.com, b.example.com, example.com
+    while (name.indexOf(".") !== -1) {
+        if (domains[name] === true) {
+            return true;
+        }
+        name = name.substring(name.indexOf(".") + 1);
     }
 
-    // Find the dot before the final domain part
-    var secondLastDotIndex = lowerHost.lastIndexOf(".", lastDotIndex - 1);
-
-    // If there is no second-to-last dot, the host is already the root domain
-    // For example, example.com remains example.com
-    var rootDomain = secondLastDotIndex === -1
-        ? lowerHost
-        : lowerHost.substring(secondLastDotIndex + 1);
-
-    // Test whether the root domain exists in the configured domain map
-    return domains[rootDomain] === true;
+    return false;
 }
 
 function FindProxyForURL(url, host) {
