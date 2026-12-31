@@ -19,7 +19,9 @@ function FindProxyForURL(url, host) {
            "wpsenterprise.com",
            "skidata.com",
            "tkhsecurity.com",
-           "jmscloud.com"
+           "jmscloud.com",
+           "staging.egards.nl",
+           "admin-staging.egards.nl"
     ];
 
     // Proxy server configuration
